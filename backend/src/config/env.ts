@@ -141,7 +141,6 @@ const envSchema = z.object({
 const parsed = envSchema.safeParse(process.env);
 
 if (!parsed.success) {
-  console.log(process.env.REFRESH_TOKEN_SECRET)
   console.error("❌ Invalid environment variables:");
   console.error(parsed.error.format());
   process.exit(1);
