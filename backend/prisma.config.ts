@@ -9,7 +9,8 @@ dotenv.config({
 export default defineConfig({
   schema: "prisma/schema.prisma",
   migrations:{
-    path:"prisma/migrations"
+    path:"prisma/migrations",
+    seed: "tsx prisma/seed.ts",
   },
   datasource: {
     url: env("DATABASE_URL"), // postgres://user:pass@host:5432/db
