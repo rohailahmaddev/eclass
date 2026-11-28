@@ -48,7 +48,7 @@ describe("seedAdmin", () => {
 
       await seedAdmin({ db, hash, ...baseOpts() });
 
-      const stored = rows[0]!.password as string;
+      const stored = rows[0]!.passwordHash as string;
       expect(stored).not.toBe(PASSWORD);
       expect(stored).not.toContain(PASSWORD);
       expect(await bcrypt.compare(PASSWORD, stored)).toBe(true);

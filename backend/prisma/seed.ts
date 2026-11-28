@@ -68,10 +68,10 @@ export const seedAdmin = async ({
     data: {
       fullName: config.fullName,
       email: config.email,
-      password: await hash(config.password),
+      passwordHash: await hash(config.password),
       role: "ADMIN",
       emailVerifiedAt: now(), // operator-provisioned: no email round-trip needed
-      avatar_url: null,
+      avatarUrl: null,
     },
     select: { id: true, email: true, role: true },
   });
