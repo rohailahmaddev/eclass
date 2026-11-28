@@ -104,7 +104,7 @@ jobs:
       # ADMIN accounts are created only by the seed script, never by /register.
       # Run it against the real migrated database to prove it works end to end.
       - name: Seed admin user
-        run: npm run seed:admin --workspace backend
+        run: npm exec --workspace backend -- prisma db seed
         env:
           ADMIN_EMAIL: admin@ci.example.com
           ADMIN_PASSWORD: ci-only-admin-passphrase-123
@@ -112,8 +112,8 @@ jobs:
       - name: Verify admin was created and seeding is idempotent
         run: |
           # Run the seed a second time: must succeed and must not create a duplicate
-          npm run seed:admin --workspace backend
-
+          npm exec --workspace backend -- prisma db seed
+          
           COUNT=$(psql -h localhost -U eclass -d eclass_db -tA \
             -c "SELECT COUNT(*) FROM users WHERE email = 'admin@ci.example.com' AND role = 'ADMIN';")
           test "$COUNT" = "1"

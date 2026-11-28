@@ -26,9 +26,9 @@ const baseOpts = () => ({
   now: () => NOW,
 });
 
-let hash: ReturnType<typeof vi.fn>;
+let hash: (password: string) => Promise<string>;
 beforeEach(() => {
-  hash = vi.fn(async (pw: string) => bcrypt.hash(pw, 4)); // low cost: fast tests
+  hash = vi.fn(async (pw: string): Promise<string> => bcrypt.hash(pw, 4)); // low cost: fast tests
 });
 
 describe("seedAdmin", () => {

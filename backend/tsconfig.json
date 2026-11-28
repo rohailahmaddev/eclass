@@ -20,5 +20,5 @@
     "declaration": true
   },
   "include": ["src/**/*.ts", "src/db/prisma.ts"],
-  "exclude": ["node_modules", "dist", "tests", "prisma"]
+  "exclude": ["node_modules", "dist", "prisma", "**/*.test.ts"]
 }
