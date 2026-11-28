@@ -35,11 +35,12 @@ jobs:
           POSTGRES_DB: eclass_db
         ports:
           - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U eclass -d eclass_db"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
+          options: >-
+            --health-cmd "pg_isready -h 127.0.0.1 -p 5432 -U eclass -d eclass_db"
+            --health-interval 5s
+            --health-timeout 5s
+            --health-retries 12
+            --health-start-period 10s
 
     env:
       DATABASE_URL: postgresql://eclass:eclass433985@localhost:5432/eclass_db?schema=public
@@ -113,7 +114,7 @@ jobs:
         run: |
           # Run the seed a second time: must succeed and must not create a duplicate
           npm exec --workspace backend -- prisma db seed
-          
+
           COUNT=$(psql -h localhost -U eclass -d eclass_db -tA \
             -c "SELECT COUNT(*) FROM users WHERE email = 'admin@ci.example.com' AND role = 'ADMIN';")
           test "$COUNT" = "1"
