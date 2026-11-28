@@ -69,6 +69,11 @@ enum InvitationStatus {
   revoked
 }
 
+enum IdempotencyStatus {
+  IN_PROGRESS
+  COMPLETED
+}
+
 // ---------------------------------------------------------------------------
 // Identity & authentication
 // ---------------------------------------------------------------------------
@@ -287,4 +292,23 @@ model LiveSessionParticipant {
   @@index([sessionId, leftAt])
   @@index([userId, joinedAt]) // personal session history
   @@map("live_session_participants")
+}
+
+model IdempotencyKey {
+  id           String            @id @default(uuid())
+  key          String
+  userId       String
+  method       String
+  path         String
+  requestHash  String
+  status       IdempotencyStatus @default(IN_PROGRESS)
+  responseCode Int?
+  responseBody Json?
+  lockedAt     DateTime          @default(now())
+  createdAt    DateTime          @default(now())
+  completedAt  DateTime?
+  expiresAt    DateTime
+
+  @@unique([userId, key])
+  @@index([expiresAt])
 }

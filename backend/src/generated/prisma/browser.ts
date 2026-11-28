@@ -57,3 +57,8 @@ export type LiveSession = Prisma.LiveSessionModel
  * 
  */
 export type LiveSessionParticipant = Prisma.LiveSessionParticipantModel
+/**
+ * Model IdempotencyKey
+ * 
+ */
+export type IdempotencyKey = Prisma.IdempotencyKeyModel

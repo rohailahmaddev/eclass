@@ -14,10 +14,16 @@ on:
 permissions:
   contents: read
 
+# Cancel outdated runs of the same branch/PR when a new commit is pushed
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   quality-checks:
     name: Code Quality Checks
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     # Temporary PostgreSQL database for this CI run
     services:
@@ -64,6 +70,23 @@ jobs:
       - name: Check backend TypeScript
         run: npm run typecheck --workspace backend
 
+      # Unit + integration tests (auth, email, cloudinary, admin seed).
+      # They mock the DB, Cloudinary and the email provider, so no secrets are needed.
+      - name: Run backend tests with coverage
+        run: npm run test:coverage --workspace backend
+        env:
+          NODE_ENV: test
+          CI: true
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-coverage
+          path: backend/coverage
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: Apply database migrations
         run: npm exec --workspace backend -- prisma migrate deploy
 
@@ -77,6 +100,26 @@ jobs:
               AND table_name = 'users'
             );")
           test "$RESULT" = "t"
+
+      # ADMIN accounts are created only by the seed script, never by /register.
+      # Run it against the real migrated database to prove it works end to end.
+      - name: Seed admin user
+        run: npm run seed:admin --workspace backend
+        env:
+          ADMIN_EMAIL: admin@ci.example.com
+          ADMIN_PASSWORD: ci-only-admin-passphrase-123
+
+      - name: Verify admin was created and seeding is idempotent
+        run: |
+          # Run the seed a second time: must succeed and must not create a duplicate
+          npm run seed:admin --workspace backend
+
+          COUNT=$(psql -h localhost -U eclass -d eclass_db -tA \
+            -c "SELECT COUNT(*) FROM users WHERE email = 'admin@ci.example.com' AND role = 'ADMIN';")
+          test "$COUNT" = "1"
+        env:
+          ADMIN_EMAIL: admin@ci.example.com
+          ADMIN_PASSWORD: ci-only-admin-passphrase-123
 
       - name: Build frontend and backend
         run: npm run build
