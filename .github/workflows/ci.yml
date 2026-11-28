@@ -35,12 +35,12 @@ jobs:
           POSTGRES_DB: eclass_db
         ports:
           - 5432:5432
-          options: >-
-            --health-cmd "pg_isready -h 127.0.0.1 -p 5432 -U eclass -d eclass_db"
-            --health-interval 5s
-            --health-timeout 5s
-            --health-retries 12
-            --health-start-period 10s
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -p 5432 -U eclass -d eclass_db"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+          --health-start-period 10s
 
     env:
       DATABASE_URL: postgresql://eclass:eclass433985@localhost:5432/eclass_db?schema=public
