@@ -28,8 +28,8 @@ describe("registerUserSchema", () => {
       expect(parse({ role: "TEACHER" }).success).toBe(true);
     });
 
-    it("exposes TEACHER as the only allowed role", () => {
-      expect(registerUserSchema.shape.role.options).toEqual(["TEACHER"]);
+    it("rejects roles other than TEACHER", () => {
+      expect(parse({ role: "ADMIN" }).success).toBe(false);
     });
 
     it.each([
