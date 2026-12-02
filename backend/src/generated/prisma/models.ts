@@ -9,4 +9,12 @@
  * 🟢 You can import this file directly.
  */
 export type * from './models/User.js'
+export type * from './models/RefreshSession.js'
+export type * from './models/AuthToken.js'
+export type * from './models/Classroom.js'
+export type * from './models/ClassroomInvitation.js'
+export type * from './models/Enrollment.js'
+export type * from './models/LiveSession.js'
+export type * from './models/LiveSessionParticipant.js'
+export type * from './models/IdempotencyKey.js'
 export type * from './commonInputTypes.js'
