@@ -52,3 +52,7 @@ export type createAuthToken = {
   hashedToken:string,
   tokenExpiry:Date
 }
+
+export type verifyEmailInput = {
+  token : string
+}

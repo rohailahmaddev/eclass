@@ -2,7 +2,7 @@ import { ApiError } from "../../error/apiError.js";
 import { uploadAvatar } from "../../integrations/cloudinary/cloudinary.services.js";
 import { createLogger } from "../../logger/logger.js";
 import { getUserByEmailRepo, registerUserRepo, setAuthTokenRepo } from "./auth.repository.js";
-import { publicUser, registerUserInput } from "./auth.types.js";
+import { publicUser, registerUserInput, verifyEmailInput } from "./auth.types.js";
 import { UploadApiResponse } from "cloudinary";
 import { getTemporaryToken, hashPassword } from "./auth.utils.js";
 import { StoredImage } from "../../integrations/cloudinary/cloudinary.type.js";
@@ -91,4 +91,12 @@ export const registerUserService = async ({
   return user;
 }
 
+export const verifyEmailService = async ({token}:verifyEmailInput) => {
+  const hashedToken = await hashPassword(token);
+  try {
 
+  } catch (error) {
+    logger.info({error} ,"Email verification fail.")
+    throw new ApiError(500,"Something went wrong.");
+  }
+}

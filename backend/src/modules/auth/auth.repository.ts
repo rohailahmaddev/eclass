@@ -6,9 +6,9 @@ export const registerUserRepo = async ({fullName, email, passwordHash, role, ava
     data:{
       fullName:fullName,
       email:email,
-      password:passwordHash,
+      passwordHash:passwordHash,
       role:role,
-      avatar_url:avatarUrl
+      avatarUrl:avatarUrl
     },
     select:{
       id:true,

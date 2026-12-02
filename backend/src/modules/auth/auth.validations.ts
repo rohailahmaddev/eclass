@@ -21,7 +21,12 @@ export const registerUserSchema = z.object({
     .regex(/[A-Z]/, "Password must contain at least one uppercase letter")
     .regex(/[^A-Za-z0-9]/, "Password must contain at least one special character"),
 
-  role: z.enum(["TEACHER"],{
-      message: "Role must be and teacher.",
-    })
+  role: z
+    .string()
+    .transform((value) => value.toUpperCase())
+    .pipe(
+      z.enum(["TEACHER"], {
+        message: "Role must be TEACHER.",
+      })
+    ),
 })

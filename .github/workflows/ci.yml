@@ -55,7 +55,11 @@ jobs:
         with:
           node-version: 24
           cache: npm
-
+      - name: Create .env file
+        env:
+          ENV_FILE: ${{ secrets.ENV_FILE }}
+        run: |
+          printf '%s\n' "$ENV_FILE" > .env
       - name: Install dependencies
         run: npm ci
 
