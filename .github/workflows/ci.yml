@@ -124,7 +124,30 @@ jobs:
               AND table_name = 'users'
             );")
           test "$RESULT" = "t"
+      - name: Debug environment variables
+        run: |
+          node -e "
+            const vars = [
+              'SERVICE_NAME',
+              'POSTGRES_DB',
+              'POSTGRES_USER',
+              'POSTGRES_PASSWORD',
+              'ACCESS_TOKEN_SECRET',
+              'REFRESH_TOKEN_SECRET',
+              'TEMPORARY_TOKEN_SECRET',
+              'CLOUD_NAME',
+              'CLOUDINARY_API_KEY',
+              'CLOUDINARY_API_SECRET',
+              'RESEND_API_KEY',
+              'EMAIL_FROM',
+              'FRONTEND_URL',
+              'DATABASE_URL'
+            ];
 
+            for (const key of vars) {
+              console.log(key + ': ' + (process.env[key] ? 'SET' : 'MISSING'));
+            }
+          "
       # ADMIN accounts are created only by the seed script
       - name: Seed admin user
         run: npm exec --workspace backend -- prisma db seed
