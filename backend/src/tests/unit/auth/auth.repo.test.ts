@@ -37,20 +37,20 @@ describe("registerUserRepo", () => {
         data: {
           fullName: "Ayesha Khan",
           email: "ayesha@example.com",
-          password: "$2b$10$hash",
+          passwordHash: "$2b$10$hash",
           role: "TEACHER",
-          avatar_url: "https://cdn.test/a.webp",
+          avatarUrl: "https://cdn.test/a.webp",
         },
       }),
     );
   });
 
-  it("defaults avatar_url to null", async () => {
+  it("defaults avatarUrl to null", async () => {
     h.prisma.user.create.mockResolvedValue({ id: "u1" });
 
     await registerUserRepo(input);
 
-    expect(h.prisma.user.create.mock.calls[0]![0].data.avatar_url).toBeNull();
+    expect(h.prisma.user.create.mock.calls[0]![0].data.avatarUrl).toBeNull();
   });
 
   it("selects only public fields so the password hash can never leak", async () => {

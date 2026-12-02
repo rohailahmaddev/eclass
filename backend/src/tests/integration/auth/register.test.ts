@@ -135,10 +135,10 @@ const seedUser = (overrides: Record<string, unknown> = {}) => {
     id: `seed_${state.users.length + 1}`,
     fullName: "Existing User",
     email: "existing@example.com",
-    password: "$2b$10$existingHashExistingHashExistingHashExistingHashExisti",
+    passwordHash: "$2b$10$existingHashExistingHashExistingHashExistingHashExisti",
     role: "TEACHER",
     emailVerifiedAt: new Date("2025-01-01T00:00:00Z") as Date | null,
-    avatar_url: null,
+    avatarUrl: null,
     ...overrides,
   };
   state.users.push(row);
@@ -177,7 +177,7 @@ describe("POST /register — registering a teacher", () => {
 
     expect(res.status).toBe(201);
     expect(res.headers["content-type"]).toMatch(/json/);
-    expect(res.body.message).toBe("User register successfully.");
+    expect(res.body.message).toBe("Email has been sent to your registered email. User register successfully.");
     expect(res.body.data).toEqual({
       id: expect.any(String),
       fullName: "Ayesha Khan",
@@ -194,7 +194,7 @@ describe("POST /register — registering a teacher", () => {
     expect(user.role).toBe("TEACHER");
     expect(user.emailVerifiedAt).toBeNull();
     expect(user.password).not.toBe(validBody.password);
-    expect(await bcrypt.compare(validBody.password, user.password)).toBe(true);
+    expect(await bcrypt.compare(validBody.password, user.passwordHash)).toBe(true);
   });
 
   it("never leaks the password, its hash or any token in the response", async () => {
@@ -249,11 +249,11 @@ describe("POST /register — registering a teacher", () => {
     expect(ms).toBeLessThanOrEqual(20 * 60 * 1000 + 5_000);
   });
 
-  it("works without an avatar (no upload attempted, avatar_url null)", async () => {
+  it("works without an avatar (no upload attempted, avatarUrl null)", async () => {
     await register();
 
     expect(h.uploadAvatar).not.toHaveBeenCalled();
-    expect(state.users[0]!.avatar_url).toBeNull();
+    expect(state.users[0]!.avatarUrl).toBeNull();
   });
 
   it("accepts multipart/form-data with an avatar and stores the uploaded URL", async () => {
@@ -269,7 +269,7 @@ describe("POST /register — registering a teacher", () => {
     const uploaded = h.uploadAvatar.mock.calls[0]![0] as Buffer;
     expect(Buffer.isBuffer(uploaded)).toBe(true);
     expect(uploaded.equals(PNG)).toBe(true);
-    expect(state.users[0]!.avatar_url).toBe(
+    expect(state.users[0]!.avatarUrl).toBe(
       "https://res.cloudinary.com/demo/image/upload/v1/eclass/avatars/abc.webp",
     );
   });
@@ -355,7 +355,7 @@ describe("POST /register — cannot create ADMIN (or any non-teacher) accounts",
     expect(user.password).not.toBe("attacker-hash");
 
     const written = Object.keys(h.userCreate.mock.calls[0]![0].data).sort();
-    expect(written).toEqual(["avatar_url", "email", "fullName", "password", "role"]);
+    expect(written).toEqual(["avatarUrl", "email", "fullName", "passwordHash", "role"]);
   });
 
   it("never persists an ADMIN row across any of the attempts above", async () => {
@@ -367,13 +367,13 @@ describe("POST /register — cannot create ADMIN (or any non-teacher) accounts",
 
   it("does not let a visitor take over an admin account's email", async () => {
     const admin = seedUser({ email: "admin@school.com", role: "ADMIN", fullName: "System Admin" });
-    const originalHash = admin.password;
+    const originalHash = admin.passwordHash;
 
     const res = await register({ email: "ADMIN@school.com" });
 
     expect(res.status).toBe(409);
     expect(state.users).toHaveLength(1);
-    expect(state.users[0]).toMatchObject({ role: "ADMIN", password: originalHash });
+    expect(state.users[0]).toMatchObject({ role: "ADMIN", passwordHash: originalHash });
     expect(h.uploadAvatar).not.toHaveBeenCalled();
     expect(h.sendVerificationEmail).not.toHaveBeenCalled();
   });
@@ -467,7 +467,7 @@ describe("POST /register — email already registered", () => {
     expect(res.status).toBe(409);
     expect(res.body.message).toMatch(/check your email/i);
     expect(state.users).toHaveLength(1);
-    expect(state.users[0]!.password).toBe(existing.password); // not overwritten
+    expect(state.users[0]!.passwordHash).toBe(existing.passwordHash); // not overwritten
     expect(state.tokens).toHaveLength(1);
     expect(state.tokens[0]).toMatchObject({ userId: existing.id, type: "email_verification" });
     expect(h.sendVerificationEmail).toHaveBeenCalledWith(
