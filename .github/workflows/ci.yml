@@ -1,3 +1,4 @@
+
 name: eClass CI
 
 on:
@@ -42,9 +43,32 @@ jobs:
           --health-retries 12
           --health-start-period 10s
 
+    # Environment variables available to every step
     env:
+      # Database
       DATABASE_URL: postgresql://eclass:eclass433985@localhost:5432/eclass_db?schema=public
+      POSTGRES_DB: eclass_db
+      POSTGRES_USER: eclass
+      POSTGRES_PASSWORD: eclass433985
       PGPASSWORD: eclass433985
+
+      # Application
+      SERVICE_NAME: eClass
+      FRONTEND_URL: http://localhost:5173
+
+      # Authentication (CI-only secrets)
+      ACCESS_TOKEN_SECRET: ci-access-secret-12345678901234567890
+      REFRESH_TOKEN_SECRET: ci-refresh-secret-12345678901234567890
+      TEMPORARY_TOKEN_SECRET: ci-temporary-secret-12345678901234567890
+
+      # Cloudinary (dummy CI values)
+      CLOUD_NAME: ci-cloud
+      CLOUDINARY_API_KEY: ci-api-key
+      CLOUDINARY_API_SECRET: ci-api-secret
+
+      # Email (dummy CI values)
+      RESEND_API_KEY: re_ci_test_key
+      EMAIL_FROM: test@example.com
 
     steps:
       - name: Checkout repository
@@ -55,11 +79,7 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - name: Create .env file
-        env:
-          ENV_FILE: ${{ secrets.ENV_FILE }}
-        run: |
-          printf '%s\n' "$ENV_FILE" > .env
+
       - name: Install dependencies
         run: npm ci
 
@@ -75,8 +95,7 @@ jobs:
       - name: Check backend TypeScript
         run: npm run typecheck --workspace backend
 
-      # Unit + integration tests (auth, email, cloudinary, admin seed).
-      # They mock the DB, Cloudinary and the email provider, so no secrets are needed.
+      # Unit + integration tests
       - name: Run backend tests with coverage
         run: npm run test:coverage --workspace backend
         env:
@@ -106,21 +125,21 @@ jobs:
             );")
           test "$RESULT" = "t"
 
-      # ADMIN accounts are created only by the seed script, never by /register.
-      # Run it against the real migrated database to prove it works end to end.
+      # ADMIN accounts are created only by the seed script
       - name: Seed admin user
         run: npm exec --workspace backend -- prisma db seed
         env:
           ADMIN_EMAIL: admin@ci.example.com
           ADMIN_PASSWORD: ci-only-admin-passphrase-123
 
+      # Verify admin creation and idempotency
       - name: Verify admin was created and seeding is idempotent
         run: |
-          # Run the seed a second time: must succeed and must not create a duplicate
           npm exec --workspace backend -- prisma db seed
 
           COUNT=$(psql -h localhost -U eclass -d eclass_db -tA \
             -c "SELECT COUNT(*) FROM users WHERE email = 'admin@ci.example.com' AND role = 'ADMIN';")
+
           test "$COUNT" = "1"
         env:
           ADMIN_EMAIL: admin@ci.example.com
