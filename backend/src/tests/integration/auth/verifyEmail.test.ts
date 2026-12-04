@@ -97,9 +97,8 @@ describe("POST /verify-email/:token (integration)", () => {
   describe("invalid tokens -> 400", () => {
     it("rejects a well-formed token that does not exist", async () => {
       const res = await verify(newRawToken());
-      console.log("res.body", res.body);
       expect(res.status).toBe(400);
-      expect(res.body.message).toBe("Invalid or expired token.");
+      expect(res.body.error.message).toBe("Invalid or expired token.");
     });
 
     it("rejects an expired token; user stays unverified", async () => {
@@ -148,7 +147,6 @@ describe("POST /verify-email/:token (integration)", () => {
       const { raw, row } = await createEmailToken(user.id);
 
       const results = await Promise.all(Array.from({ length: 5 }, () => verify(raw)));
-
       const statuses = results.map((r) => r.status).sort();
       expect(statuses).toEqual([200, 400, 400, 400, 400]);
       expect((await getUser(user.id)).emailVerifiedAt).not.toBeNull();
@@ -256,7 +254,7 @@ describe("POST /verify-email/:token (integration)", () => {
       const res = await verify(raw);
 
       expect(res.status).toBe(400);
-      expect(res.body.message).toBe("Invalid or expired token.");
+      expect(res.body.error.message).toBe("Invalid or expired token.");
       expect(await tokenExists(row.id)).toBe(true);
     });
 
@@ -269,6 +267,7 @@ describe("POST /verify-email/:token (integration)", () => {
 
       const res = await verify(raw);
 
+      console.log("res.body", res.body);
       expect(res.status).toBe(500);
       expect(JSON.stringify(res.body)).not.toMatch(
         /ECONNREFUSED|postgres:\/\/|secret|at .*\.ts:\d+|node_modules/,

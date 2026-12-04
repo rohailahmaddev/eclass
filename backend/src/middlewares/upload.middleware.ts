@@ -1,6 +1,6 @@
 import type { NextFunction, Request, RequestHandler, Response } from "express";
 import multer, { MulterError } from "multer";
-import { ApiError } from "../error/apiError.js";
+import { AppError } from "../error/appError.js";
 
 const ALLOWED_MIME = new Set(["image/jpeg", "image/png", "image/webp"]);
 
@@ -51,7 +51,11 @@ export const imageUpload = ({ field, maxMb, required = false }: ImageUploadOptio
     },
     fileFilter: (_req, file, cb) => {
       if (ALLOWED_MIME.has(file.mimetype)) return cb(null, true);
-      cb(new ApiError(400, "Only JPG, PNG or WebP images are allowed"));
+      cb(new AppError({
+        statusCode: 400,
+        code: "VALIDATION_ERROR",
+        message: "Only JPG, PNG or WebP images are allowed",
+      }));
     },
   }).single(field);
 
@@ -63,11 +67,25 @@ export const imageUpload = ({ field, maxMb, required = false }: ImageUploadOptio
       if (err instanceof MulterError) {
         switch (err.code) {
           case "LIMIT_FILE_SIZE":
-            return next(new ApiError(413, `Image must be ${maxMb} MB or smaller`));
+            return next(new AppError({
+              statusCode: 413,
+              code: "VALIDATION_ERROR",
+              message: `Image must be ${maxMb} MB or smaller`,
+            }));
           case "LIMIT_UNEXPECTED_FILE":
-            return next(new ApiError(400, `Unexpected file field. Send the image as "${field}"`));
+            return next(new
+              AppError({
+                statusCode: 400,
+                code: "VALIDATION_ERROR",
+                message: `Unexpected file field. Send the image as "${field}"`,
+                details: [{ field: err.field, message: "Unexpected file field" }]
+              }));
           default:
-            return next(new ApiError(400, "Invalid upload request"));
+            return next(new AppError({
+              statusCode: 400,
+              code: "VALIDATION_ERROR",
+              message: "Invalid upload request",
+            }));
         }
       }
 
@@ -78,11 +96,19 @@ export const imageUpload = ({ field, maxMb, required = false }: ImageUploadOptio
   // 2) verify the real file type and enforce "required"
   const verify = (req: Request, _res: Response, next: NextFunction) => {
     if (!req.file) {
-      return required ? next(new ApiError(400, `Please provide an image in "${field}"`)) : next();
+      return required ? next(new AppError({
+        statusCode: 400,
+        code: "VALIDATION_ERROR",
+        message: `Please provide an image in "${field}"`,
+      })) : next();
     }
 
     if (!detectImageType(req.file.buffer)) {
-      return next(new ApiError(400, "File is not a valid JPG, PNG or WebP image"));
+      return next(new AppError({
+        statusCode: 400,
+        code: "VALIDATION_ERROR",
+        message: "File is not a valid JPG, PNG or WebP image",
+      }));
     }
 
     next();

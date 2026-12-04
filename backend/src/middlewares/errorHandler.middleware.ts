@@ -39,7 +39,7 @@ export const errorHandler: ErrorRequestHandler = (err, req, res, next) => {
       message: appError.message, // safe: non-operational errors already carry a generic message
       ...(appError.details?.length ? { details: appError.details } : {}),
       requestId: req.id,
-      ...(!isProd && appError.statusCode >= 500 ? { stack: (original as Error)?.stack } : {}),
+      // ...(!isProd && appError.statusCode >= 500 ? { stack: (original as Error)?.stack } : {}),
     },
   });
 };

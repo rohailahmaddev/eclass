@@ -1,4 +1,3 @@
-import { ApiError } from "../../error/apiError.js";
 import type { UploadApiOptions, UploadApiResponse } from "cloudinary";
 import { cloudinary } from "./cloudinary.js";
 import { StoredImage } from "./cloudinary.type.js";
