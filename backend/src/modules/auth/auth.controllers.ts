@@ -18,4 +18,8 @@ export const registerController = asyncHandler(async( req, res ) => {
 
 export const verifyEmailController = asyncHandler(async (req, res) => {
   const verifiedUser = await verifyEmailService({ token: req?.params?.token as string });
+
+  return res
+  .status(200)
+  .json(new ApiResponse(200, verifiedUser, "Email verified successfully."));
 })

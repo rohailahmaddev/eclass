@@ -1,14 +1,3 @@
-/**
- * Integration test: real Express router + real validate/upload middlewares + real controller,
- * service, repository and utils (including real bcrypt and HMAC). Only the outside world is faked:
- * the database (stateful in-memory fake with unique-email + transaction rollback), Cloudinary,
- * the email provider and the logger.
- *
- * Assumptions to adjust if your app differs (all in one place, below):
- *   BASE_PATH        where the auth router is mounted
- *   AVATAR_FIELD     multipart field name used by avatarUpload
- *   errorHandler     replace with your app's real error middleware if you have one
- */
 import bcrypt from "bcrypt";
 import crypto from "crypto";
 import express, { type ErrorRequestHandler } from "express";

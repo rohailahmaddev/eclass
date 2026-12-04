@@ -56,3 +56,8 @@ export type createAuthToken = {
 export type verifyEmailInput = {
   token : string
 }
+
+export type updateVerifyEmailUserInput = {
+  id : string,
+  emailVerifiedAt : Date
+}

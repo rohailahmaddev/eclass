@@ -1,8 +1,8 @@
 import { ApiError } from "../../error/apiError.js";
-import { createLogger } from "../../logger/logger.js"
 import type { UploadApiOptions, UploadApiResponse } from "cloudinary";
 import { cloudinary } from "./cloudinary.js";
 import { StoredImage } from "./cloudinary.type.js";
+import { createLogger } from "../../logger/logger.js";
 
 const logger = createLogger("cloudinaryServices");
 

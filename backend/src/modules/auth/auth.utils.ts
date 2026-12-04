@@ -1,5 +1,5 @@
 import bcrypt from "bcrypt";
-import crypto from "crypto";
+import crypto, { createHash } from "crypto";
 import { env } from "../../config/env.js";
 
 export const hashPassword = async (password:string):Promise<string> => {
@@ -7,18 +7,17 @@ export const hashPassword = async (password:string):Promise<string> => {
   return hashedPassword;
 }
 
+export const hashToken = (t: string) => createHash("sha256").update(t).digest("hex");
 
 export const getTemporaryToken = () => {
+  const unHashedToken = crypto.randomBytes(20).toString("hex");
 
-  const unHashedToken = crypto.randomBytes(20).toString("hex")
+  const hashedToken = crypto
+    .createHmac("sha256", env.TEMPORARY_TOKEN_SECRET)
+    .update(unHashedToken)
+    .digest("hex");
 
-  const hashedToken = crypto.createHmac('sha256', env.TEMPORARY_TOKEN_SECRET)
-               .update(unHashedToken)
-               .digest('hex');
+  const tokenExpiry = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours
 
-  const tokenExpiry = new Date(Date.now() + 20 * 60 * 1000); //20mins
-
-  return { unHashedToken, hashedToken, tokenExpiry }
-
-}
-
+  return { unHashedToken, hashedToken, tokenExpiry };
+};
